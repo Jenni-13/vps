@@ -1,0 +1,29 @@
+name: 🚀 Deploy to VPS
+
+on:
+  push:
+    branches:
+      - main  # cada vez que hagas push a main, se desplegará
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 🧭 Checkout repo
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: 🚀 Deploy app to VPS
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'EOF'
+          cd /home/deployer/colibri-app || exit
+          git pull origin main
+          docker compose down
+          docker compose up -d --build
+          exit
+          EOF
